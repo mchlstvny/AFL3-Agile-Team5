@@ -1,0 +1,16 @@
+{
+  "name": "cedx-favorites-frontend",
+  "version": "0.1.0",
+  "private": true,
+  "description": "CEdX Favorites prototype (AFL3 Team 5): static pages in public/, served by the Go backend.",
+  "type": "module",
+  "scripts": {
+    "test": "node --test \"test/**/*.test.js\""
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "devDependencies": {
+    "jsdom": "^29.1.1"
+  }
+}

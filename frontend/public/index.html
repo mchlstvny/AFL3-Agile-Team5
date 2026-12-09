@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <title>Dashboard · CEdX</title>
+  <link rel="icon" href="/img/star-filled.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/css/tokens.css">
+  <link rel="stylesheet" href="/css/app.css">
+  <script type="module" src="/js/main.js"></script>
+</head>
+<body data-page="dashboard">
+  <a class="skip-link" href="#main">Skip to main content</a>
+
+  <header class="topbar">
+    <a class="brand" href="/" aria-label="UC Makassar, Ciputra School of Business: Dashboard">
+      <span class="brand__name">UC MAKASSAR</span>
+      <span class="brand__school">CIPUTRA SCHOOL OF BUSINESS</span>
+    </a>
+    <div class="topbar__end">
+      <div class="topbar__tools" aria-hidden="true">
+        <span class="search-box"><span class="search-box__text">Search menu...</span><img src="/img/header-search.svg" alt="" width="18" height="18"></span>
+        <img src="/img/header-bell.svg" alt="" width="20" height="20">
+        <img src="/img/header-palette.svg" alt="" width="22" height="22">
+      </div>
+      <p class="user"><span class="user__name" data-username></span><span class="user__line" data-greeting></span></p>
+      <span class="avatar" data-initials aria-hidden="true"></span>
+      <button type="button" class="logout" data-logout>Log out</button>
+    </div>
+  </header>
+
+  <nav class="rail" aria-label="Menus">
+    <button type="button" class="rail__button" data-open="main-menu" aria-haspopup="dialog">
+      <img src="/img/bars.svg" alt="" width="20" height="20"><span class="visually-hidden">Main Menu</span>
+    </button>
+    <button type="button" class="rail__button" data-open="favorite-menu" aria-haspopup="dialog">
+      <img src="/img/rail-star.svg" alt="" width="18" height="18"><span class="visually-hidden">Favorite Menu</span>
+    </button>
+  </nav>
+
+  <main id="main" class="page page--dashboard" tabindex="-1">
+    <h1 class="visually-hidden">Dashboard</h1>
+    <div class="dash">
+      <section class="dash__cards dash__cards--3" aria-label="Study summary">
+        <article class="stat">
+          <div class="stat__text">
+            <p class="stat__value"><span class="stat__big">3/14</span> semesters</p>
+            <h2 class="stat__label stat__label--blue">Study Period</h2>
+          </div>
+          <span class="stat__tile stat__tile--blue"><img src="/img/dash-study.svg" alt="" width="26" height="26"></span>
+        </article>
+        <article class="stat">
+          <div class="stat__text">
+            <p class="stat__value"><span class="stat__big">0</span></p>
+            <h2 class="stat__label stat__label--green">Survey Needs Completed</h2>
+          </div>
+          <span class="stat__tile stat__tile--green"><img src="/img/dash-survey.svg" alt="" width="26" height="26"></span>
+        </article>
+        <article class="stat">
+          <div class="stat__text">
+            <p class="stat__value"><span class="stat__big">0</span></p>
+            <h2 class="stat__label stat__label--amber">Library Loan Overdue</h2>
+          </div>
+          <span class="stat__tile stat__tile--amber"><img src="/img/dash-library.svg" alt="" width="26" height="26"></span>
+        </article>
+      </section>
+
+      <section class="dash__cards" aria-label="Grades and credits">
+        <article class="metric metric--gpa">
+          <h2 class="metric__title">Cummulative GPA</h2>
+          <p class="metric__value">3.58</p>
+        </article>
+        <article class="metric metric--credits">
+          <h2 class="metric__title">Cummulative Credits</h2>
+          <p class="metric__value">64</p>
+        </article>
+      </section>
+
+      <section class="dash__cards" aria-label="Bills">
+        <article class="stat">
+          <div class="stat__text">
+            <p class="stat__value"><span class="stat__big">Rp. 0,00</span></p>
+            <h2 class="stat__label stat__label--orange">Unpaid Bills</h2>
+          </div>
+          <span class="stat__tile stat__tile--orange"><img src="/img/dash-bills.svg" alt="" width="26" height="26"></span>
+        </article>
+        <article class="stat">
+          <div class="stat__text">
+            <p class="stat__lines">Rp. 4.950.000,00 On 2027-01-10<br>Rp. 4.950.000,00 On 2027-02-10</p>
+            <h2 class="stat__label stat__label--orange">Upcoming Bills</h2>
+          </div>
+          <span class="stat__tile stat__tile--orange"><img src="/img/dash-bills.svg" alt="" width="26" height="26"></span>
+        </article>
+      </section>
+
+      <section class="dash__cards" aria-label="Credit points and approvals">
+        <article class="metric metric--points">
+          <h2 class="metric__title">Credit Points</h2>
+          <progress class="metric__progress" max="100" value="88" aria-label="Credit Points">88/100</progress>
+          <p class="metric__value">88/100</p>
+        </article>
+        <article class="metric metric--approval">
+          <h2 class="metric__title">Approval</h2>
+          <p class="metric__value">0 <span class="metric__unit">request(s)</span></p>
+        </article>
+      </section>
+
+      <section class="panel" aria-labelledby="news-title">
+        <div class="panel__band">
+          <img class="panel__icon" src="/img/dash-news.svg" alt="" width="16" height="16">
+          <h2 id="news-title" class="panel__title">News and Events</h2>
+          <img class="panel__share" src="/img/dash-share.svg" alt="" width="18" height="18">
+        </div>
+        <div class="panel__body panel__body--news">
+          <article class="news">
+            <div class="news__thumb" aria-hidden="true">
+              <span class="news__school">STIE CIPUTRA</span>
+              <span class="news__strip">PERATURAN AKADEMIK</span>
+            </div>
+            <div class="news__content">
+              <h3 class="news__title"><span class="news__badge">NEWS</span> Peraturan Akademik UCM</h3>
+              <p class="news__date"><img src="/img/dash-calendar.svg" alt="" width="15" height="15"> October 3, 2022</p>
+              <p class="news__text">Sistem pendidikan di Perguruan Tinggi berbeda dengan system Pendidikan di Sekolah Menengah Atas.</p>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <section class="panel" aria-labelledby="survey-title">
+        <div class="panel__band">
+          <img class="panel__icon" src="/img/dash-survey-band.svg" alt="" width="16" height="16">
+          <h2 id="survey-title" class="panel__title">Survey</h2>
+          <img class="panel__share" src="/img/dash-share.svg" alt="" width="18" height="18">
+        </div>
+        <div class="panel__body panel__body--center">
+          <p>No New Survey</p>
+        </div>
+      </section>
+
+      <section class="panel" aria-labelledby="credit-title">
+        <div class="panel__band">
+          <img class="panel__icon" src="/img/dash-credit-band.svg" alt="" width="16" height="16">
+          <h2 id="credit-title" class="panel__title">Credit Point Summary</h2>
+        </div>
+        <div class="panel__body panel__body--table">
+          <table class="data-table credit-table">
+            <thead>
+              <tr><th scope="col">Type</th><th scope="col">Required</th><th scope="col">Finish</th><th scope="col">Remaining</th></tr>
+            </thead>
+            <tbody>
+              <tr><th scope="row">Oweek</th><td>6</td><td class="is-done">6</td><td>0</td></tr>
+              <tr><th scope="row">CampJur</th><td>4</td><td class="is-done">4</td><td>0</td></tr>
+              <tr><th scope="row">Upacara</th><td>4</td><td class="is-short">2</td><td>2</td></tr>
+              <tr><th scope="row">Pra LDK</th><td>4</td><td class="is-short">0</td><td>4</td></tr>
+              <tr><th scope="row">Organisasi</th><td>20</td><td class="is-short">12</td><td>8</td></tr>
+              <tr><th scope="row">Mentoring</th><td>12</td><td class="is-short">6</td><td>6</td></tr>
+              <tr><th scope="row">Talkshow BMA</th><td>6</td><td class="is-done">6</td><td>0</td></tr>
+              <tr><th scope="row">Kompetisi</th><td>4</td><td class="is-done">5</td><td>0</td></tr>
+              <tr><th scope="row">Seminar</th><td>4</td><td class="is-done">4</td><td>0</td></tr>
+              <tr><th scope="row">Volunteer</th><td>4</td><td class="is-short">2</td><td>2</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="panel" aria-labelledby="improve-title">
+        <div class="panel__band">
+          <img class="panel__icon" src="/img/dash-improve.svg" alt="" width="16" height="16">
+          <h2 id="improve-title" class="panel__title">Improvment Suggestion</h2>
+        </div>
+        <div class="panel__body panel__body--improve">
+          <button type="button" class="btn-success" disabled><img src="/img/form-plus.svg" alt="" width="14" height="14"> Input Improvement Box</button>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <div class="help-tab" aria-hidden="true"><span class="help-tab__icon">?</span></div>
+  <div class="ai-assist" aria-hidden="true">
+    <img class="ai-assist__keys-bg" src="/img/ai-keyboard-button.svg" alt="" width="44" height="44">
+    <img class="ai-assist__keys" src="/img/ai-keyboard.svg" alt="" width="20" height="20">
+    <img class="ai-assist__ring" src="/img/ai-ring.svg" alt="" width="112" height="112">
+    <img class="ai-assist__button" src="/img/ai-button.svg" alt="" width="100" height="100">
+    <span class="ai-assist__label">AI</span>
+    <span class="ai-assist__caption">Need AI support?</span>
+  </div>
+
+  <div class="toast-region" role="status" aria-live="polite" data-toast-region></div>
+</body>
+</html>

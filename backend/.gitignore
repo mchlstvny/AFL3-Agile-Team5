@@ -1,0 +1,9 @@
+# Local SQLite database (created on first run)
+*.db
+*.db-wal
+*.db-shm
+*.db-journal
+
+# Build output
+/backend
+/backend.exe
