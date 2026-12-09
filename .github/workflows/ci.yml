@@ -26,7 +26,8 @@ jobs:
           PR_TITLE: ${{ github.event.pull_request.title }}
         shell: bash
         run: |
-          if [[ ! "$PR_TITLE" =~ ^AFL3-[0-9]+([[:space:]:-]|$) ]]; then
+          shopt -s nocasematch
+          if [[ ! "$PR_TITLE" =~ ^AFL3(-|[[:space:]]+)[0-9]+([[:space:]:-]|$) ]]; then
             echo 'PR title must begin with a Jira key, e.g. AFL3-28: Add CI checks' >&2
             exit 1
           fi

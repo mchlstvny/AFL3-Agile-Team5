@@ -1,5 +1,5 @@
 ## Jira issue
-<!-- PR title must start with a Jira key, e.g. AFL3-8: Add Favorite button -->
+<!-- PR title must start with a Jira key, e.g. AFL3-8: Add Favorite button or AFL3 8: Add Favorite button -->
 - Issue: https://mstevany.atlassian.net/browse/AFL3-___
 - Requirement / acceptance criteria:
 
