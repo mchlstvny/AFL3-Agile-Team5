@@ -79,7 +79,7 @@ func run() error {
 
 	serveErr := make(chan error, 1)
 	go func() { serveErr <- srv.ListenAndServe() }()
-	fmt.Printf(displayURL(addr))
+	fmt.Printf("Server jalan di %s\n", displayURL(addr))
 
 	select {
 	case err := <-serveErr:
