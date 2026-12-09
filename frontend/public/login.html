@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <title>Log in · CEdX</title>
+  <link rel="icon" href="/img/star-filled.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/css/tokens.css">
+  <link rel="stylesheet" href="/css/login.css">
+  <script type="module" src="/js/main.js"></script>
+</head>
+<body data-page="login" class="login-page">
+  <main class="login">
+    <div class="login__card">
+      <div class="brand brand--center" aria-hidden="true">
+        <span class="brand__name">UC MAKASSAR</span>
+        <span class="brand__school">CIPUTRA SCHOOL OF BUSINESS</span>
+      </div>
+
+      <h1 class="login__title">Log in to CEdX</h1>
+      <p class="login__lead">UC Student Portal prototype. Mock data only.</p>
+
+      <form id="login-form" class="login__form" method="post" action="/api/login" novalidate>
+        <div class="login__field">
+          <label for="username">Username</label>
+          <input id="username" name="username" type="text" autocomplete="username" autocapitalize="none"
+                 spellcheck="false" maxlength="32" required>
+        </div>
+        <div class="login__field">
+          <label for="password">Password</label>
+          <input id="password" name="password" type="password" autocomplete="current-password" maxlength="72"
+                 required>
+        </div>
+
+        <p id="login-error" class="login__error" role="alert"></p>
+
+        <button type="submit" class="login__submit" disabled>Log in</button>
+      </form>
+
+      <noscript><p class="login__error">JavaScript is required to log in.</p></noscript>
+    </div>
+  </main>
+</body>
+</html>

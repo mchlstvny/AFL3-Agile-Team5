@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <title>CEdX</title>
+  <link rel="icon" href="/img/star-filled.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/css/tokens.css">
+  <link rel="stylesheet" href="/css/app.css">
+  <script type="module" src="/js/main.js"></script>
+</head>
+<body data-page="service">
+  <a class="skip-link" href="#main">Skip to main content</a>
+
+  <header class="topbar">
+    <a class="brand" href="/" aria-label="UC Makassar, Ciputra School of Business: Dashboard">
+      <span class="brand__name">UC MAKASSAR</span>
+      <span class="brand__school">CIPUTRA SCHOOL OF BUSINESS</span>
+    </a>
+    <div class="topbar__end">
+      <div class="topbar__tools" aria-hidden="true">
+        <span class="search-box"><span class="search-box__text">Search menu...</span><img src="/img/header-search.svg" alt="" width="18" height="18"></span>
+        <img src="/img/header-bell.svg" alt="" width="20" height="20">
+        <img src="/img/header-palette.svg" alt="" width="22" height="22">
+      </div>
+      <p class="user"><span class="user__name" data-username></span><span class="user__line">Have a wonderful day</span></p>
+      <span class="avatar" data-initials aria-hidden="true"></span>
+      <button type="button" class="logout" data-logout>Log out</button>
+    </div>
+  </header>
+
+  <nav class="rail" aria-label="Menus">
+    <button type="button" class="rail__button" data-open="main-menu" aria-haspopup="dialog">
+      <img src="/img/bars.svg" alt="" width="20" height="20"><span class="visually-hidden">Main Menu</span>
+    </button>
+    <button type="button" class="rail__button" data-open="favorite-menu" aria-haspopup="dialog">
+      <img src="/img/rail-star.svg" alt="" width="18" height="18"><span class="visually-hidden">Favorite Menu</span>
+    </button>
+  </nav>
+
+  <main id="main" class="page page--service" tabindex="-1">
+    <nav class="breadcrumb" aria-label="Breadcrumb" data-breadcrumb></nav>
+    <section class="panel panel--service" aria-labelledby="panel-title">
+      <div class="panel__band panel__band--service">
+        <img class="panel__icon" src="/img/band-list.svg" alt="" width="16" height="16">
+        <h1 id="panel-title" class="panel__title" data-panel-title></h1>
+        <div class="panel__actions" data-star-slot></div>
+      </div>
+      <div class="panel__body panel__body--service" data-panel-body></div>
+    </section>
+  </main>
+
+  <div class="help-tab help-tab--service" aria-hidden="true"><span class="help-tab__icon">?</span></div>
+  <div class="ai-assist" aria-hidden="true">
+    <img class="ai-assist__keys-bg" src="/img/ai-keyboard-button.svg" alt="" width="44" height="44">
+    <img class="ai-assist__keys" src="/img/ai-keyboard.svg" alt="" width="20" height="20">
+    <img class="ai-assist__ring" src="/img/ai-ring.svg" alt="" width="112" height="112">
+    <img class="ai-assist__button" src="/img/ai-button.svg" alt="" width="100" height="100">
+    <span class="ai-assist__label">AI</span>
+    <span class="ai-assist__caption">Need AI support?</span>
+  </div>
+
+  <div class="toast-region" role="status" aria-live="polite" data-toast-region></div>
+
+  <!-- Page bodies. Only mock data; the controls are inert in this prototype. -->
+  <template id="tpl-generic">
+    <div class="mock-page">
+      <p class="mock-page__lead"><strong data-slot="title"></strong></p>
+      <p>This is a mock page in the CEdX prototype. Its content is not part of this story.</p>
+      <p>Use the star in the blue bar above to add or remove it from My Favorites.</p>
+    </div>
+  </template>
+
+  <template id="tpl-not-found">
+    <div class="mock-page">
+      <p class="mock-page__lead"><strong>We couldn't find that page.</strong></p>
+      <p>Open the Main Menu to choose a page, or go back to the <a href="/">Dashboard</a>.</p>
+    </div>
+  </template>
+
+  <template id="tpl-ukm-club-registration">
+    <div class="ukm">
+      <div class="tabs">
+        <span class="tabs__tab tabs__tab--active" aria-current="page">UKM/CLUB Registration</span>
+        <span class="tabs__tab">My UKM/CLUB History</span>
+      </div>
+
+      <table class="info-table">
+        <colgroup><col class="info-table__label"><col><col class="info-table__label"><col></colgroup>
+        <tbody>
+          <tr>
+            <th scope="row">Period</th><td>2026-1 (Odd)</td><td></td><td></td>
+          </tr>
+          <tr class="is-striped">
+            <th scope="row">NIM / Name</th><td>0806099925017 / Bima Arya Saputra</td>
+            <th scope="row">Major</th><td>Information Systems</td>
+          </tr>
+          <tr>
+            <th scope="row"><label for="ukm-whatsapp">Whatsapp Number</label></th>
+            <td><span class="field field--valid"><input id="ukm-whatsapp" type="text" value="0812-3456-7890" disabled><img class="field__valid" src="/img/form-valid.svg" alt="" width="16" height="16"></span></td>
+            <th scope="row"><label for="ukm-line">Line ID</label></th>
+            <td><span class="field field--valid"><input id="ukm-line" type="text" value="bima.arya" disabled><img class="field__valid" src="/img/form-valid.svg" alt="" width="16" height="16"></span></td>
+          </tr>
+        </tbody>
+      </table>
+
+      <section class="ukm__section" aria-labelledby="ukm-academic">
+        <div class="ukm__intro">
+          <h2 id="ukm-academic" class="ukm__heading">Sebelumnya saya pernah meraih prestasi di bidang Akademik :</h2>
+          <p class="ukm__hint">Silahkan dikosongi jika tidak pernah meraih prestasi di bidang Akademik</p>
+        </div>
+        <table class="data-table achievement-table">
+          <thead>
+            <tr><th scope="col">Academic Achievement</th><th scope="col">Partic as</th><th scope="col">Scope</th><th scope="col">Action</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>
+                <span class="field field--valid field--select"><select aria-label="Academic Achievement" disabled><option>-Choose Academic Achievement-</option></select><img class="field__valid" src="/img/form-valid.svg" alt="" width="16" height="16"><img class="field__caret" src="/img/form-caret.svg" alt="" width="12" height="12"></span>
+                <input class="field-plain" type="text" placeholder="Input Other Academic Achievement" aria-label="Other Academic Achievement" disabled>
+              </td>
+              <td><span class="field field--valid field--select"><select aria-label="Partic as" disabled><option>-Choose Partic as-</option></select><img class="field__valid" src="/img/form-valid.svg" alt="" width="16" height="16"><img class="field__caret" src="/img/form-caret.svg" alt="" width="12" height="12"></span></td>
+              <td><span class="field field--valid field--select"><select aria-label="Scope" disabled><option>-Choose Scope-</option></select><img class="field__valid" src="/img/form-valid.svg" alt="" width="16" height="16"><img class="field__caret" src="/img/form-caret.svg" alt="" width="12" height="12"></span></td>
+              <td><button type="button" class="btn-success" disabled><img src="/img/form-plus.svg" alt="" width="14" height="14"> Add</button></td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section class="ukm__section" aria-labelledby="ukm-non-academic">
+        <div class="ukm__intro">
+          <h2 id="ukm-non-academic" class="ukm__heading">Sebelumnya saya pernah meraih prestasi di bidang Non Akademik :</h2>
+          <p class="ukm__hint">Silahkan dikosongi jika tidak pernah meraih prestasi di bidang Non Akademik</p>
+        </div>
+        <table class="data-table achievement-table">
+          <thead>
+            <tr><th scope="col">Non-Academic Achievement</th><th scope="col">Partic as</th><th scope="col">Scope</th><th scope="col">Action</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>
+                <span class="field field--valid field--select"><select aria-label="Non-Academic Achievement" disabled><option>-Choose Non-Academic Achievement-</option></select><img class="field__valid" src="/img/form-valid.svg" alt="" width="16" height="16"><img class="field__caret" src="/img/form-caret.svg" alt="" width="12" height="12"></span>
+                <input class="field-plain" type="text" placeholder="Input Other Non-Academic Achievement" aria-label="Other Non-Academic Achievement" disabled>
+              </td>
+              <td><span class="field field--valid field--select"><select aria-label="Partic as" disabled><option>-Choose Partic as-</option></select><img class="field__valid" src="/img/form-valid.svg" alt="" width="16" height="16"><img class="field__caret" src="/img/form-caret.svg" alt="" width="12" height="12"></span></td>
+              <td><span class="field field--valid field--select"><select aria-label="Scope" disabled><option>-Choose Scope-</option></select><img class="field__valid" src="/img/form-valid.svg" alt="" width="16" height="16"><img class="field__caret" src="/img/form-caret.svg" alt="" width="12" height="12"></span></td>
+              <td><button type="button" class="btn-success" disabled><img src="/img/form-plus.svg" alt="" width="14" height="14"> Add</button></td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section class="ukm__section ukm__section--commit" aria-labelledby="ukm-commit">
+        <div class="ukm__intro">
+          <div class="alert-info">
+            <p><strong>Optional :</strong> Jadwal bersifat pilihan, mahasiswa hanya bisa memilih 1 jadwal</p>
+            <p><strong>All Required :</strong> Semua jadwal UKM/CLUB yang dibuat oleh SA, wajib dihadiri semua mahasiswa, mahasiswa tidak bisa memilih</p>
+          </div>
+          <h2 id="ukm-commit" class="ukm__commit">Saya berkomitmen mengikuti kegiatan UKM/CLUB (Maksimal 3 UKM/CLUB)</h2>
+        </div>
+        <table class="data-table club-table">
+          <thead>
+            <tr><th scope="col">#</th><th scope="col">UKM/CLUB</th><th scope="col">Name</th><th scope="col">Schedule Type</th><th scope="col">Schedule</th></tr>
+          </thead>
+          <tbody>
+            <tr class="club-table__group"><th scope="rowgroup" colspan="5">Art</th></tr>
+            <tr>
+              <td><span class="mock-check mock-check--on" role="img" aria-label="Chosen"><img src="/img/form-check.svg" alt="" width="12" height="12"></span></td>
+              <td>UKM</td><td>Band</td><td>Optional</td>
+              <td><span class="schedule"><img src="/img/form-radio-checked.svg" alt="" width="13" height="13"> Friday (16:00:00 - 19:00:00) - Prefunction (A701)</span></td>
+            </tr>
+            <tr>
+              <td><span class="mock-check" role="img" aria-label="Not chosen"></span></td>
+              <td>UKM</td><td>Budaya Jepang</td><td>Optional</td>
+              <td><span class="schedule"><img src="/img/form-radio.svg" alt="" width="13" height="13"> Thursday (16:00:00 - 18:00:00) - Classroom (A503)</span></td>
+            </tr>
+            <tr class="club-table__group"><th scope="rowgroup" colspan="5">Sport</th></tr>
+            <tr>
+              <td><span class="mock-check" role="img" aria-label="Not chosen"></span></td>
+              <td>UKM</td><td>Basketball</td><td>Optional</td>
+              <td><span class="schedule"><img src="/img/form-radio.svg" alt="" width="13" height="13"> Wednesday (16:00:00 - 18:00:00) - Sport Hall</span></td>
+            </tr>
+            <tr>
+              <td><span class="mock-check" role="img" aria-label="Not chosen"></span></td>
+              <td>CLUB</td><td>Futsal</td><td>All Required</td>
+              <td><span class="schedule"><img src="/img/form-radio.svg" alt="" width="13" height="13"> Saturday (08:00:00 - 10:00:00) - Futsal Court</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+    </div>
+  </template>
+</body>
+</html>

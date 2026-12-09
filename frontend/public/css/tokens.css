@@ -1,0 +1,119 @@
+/* CEdX design tokens, taken from the Figma file "AFL3 — CEdX Favorites UX
+   Improvement" (variables --cedx-*), plus shared base styles. */
+:root {
+  color-scheme: dark;
+
+  --cedx-bg-page: #121212;
+  --cedx-bg-surface: #212529;
+  --cedx-bg-surface-2: #2b3035;
+  --cedx-bg-surface-3: #343a40;
+  --cedx-bg-breadcrumb: #353c47;
+  --cedx-bg-stripe: #32363a;
+  --cedx-bg-row-alt: #2c3034;
+  --cedx-bg-folder-tab: #585c5f;
+  --cedx-border-default: #495057;
+  --cedx-border-valid: #75b798;
+  --cedx-border-panel: rgba(255, 255, 255, 0.1);
+  --cedx-border-card: #424549;
+
+  --cedx-text-white: #ffffff;
+  --cedx-text-card: #f8f9fa;
+  --cedx-text-primary: #dee2e6;
+  --cedx-text-muted: #aeb2b6;
+  --cedx-text-placeholder: #b3b8bc;
+  --cedx-text-brand: #5e97b1;
+  --cedx-text-link: #6ea8fe;
+  --cedx-text-danger: #ff0000;
+  --cedx-text-menu: #212121;
+
+  --cedx-brand-blue-500: #5e97b1;
+  --cedx-band-gradient: linear-gradient(to right, #5e97b1, #82c5e5);
+  --cedx-nav-gradient: linear-gradient(to right, #5e97b1, #81c4e4);
+  --cedx-menu-surface: #ffffff;
+  --cedx-status-success: #198754;
+  --cedx-info-text: #6edff6;
+  --cedx-info-bg: #032830;
+  --cedx-info-border: #087990;
+  --cedx-tooltip-bg: #000000;
+  --cedx-avatar-bg: #6f42c1;
+
+  --cedx-star-chip: rgba(0, 0, 0, 0.28);
+  --cedx-star-chip-hover: rgba(0, 0, 0, 0.42);
+  --cedx-focus: #6ea8fe;
+
+  --cedx-shadow-panel: 0 8px 24px rgba(0, 0, 0, 0.45);
+  --cedx-shadow-toast: 0 10px 28px rgba(0, 0, 0, 0.5);
+
+  /* Roboto when installed; no web fonts are downloaded (keeps the CSP tight). */
+  --cedx-font: Roboto, "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+
+  /* 126px side margins at the design's 2560px width. */
+  --gutter: clamp(64px, 4.92vw, 126px);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: var(--cedx-bg-page);
+  color: var(--cedx-text-primary);
+  font: 400 16px/24px var(--cedx-font);
+}
+
+h1,
+h2,
+p {
+  margin: 0;
+}
+
+button,
+input,
+select {
+  font: inherit;
+  color: inherit;
+}
+
+a {
+  color: var(--cedx-text-link);
+}
+
+:focus-visible {
+  outline: 2px solid var(--cedx-focus);
+  outline-offset: 2px;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+.visually-hidden {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.skip-link {
+  position: absolute;
+  top: -60px;
+  left: 8px;
+  z-index: 100;
+  padding: 8px 12px;
+  border-radius: 6px;
+  background: var(--cedx-bg-surface-2);
+  color: var(--cedx-text-white);
+}
+
+.skip-link:focus {
+  top: 8px;
+}
