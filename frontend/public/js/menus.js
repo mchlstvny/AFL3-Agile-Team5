@@ -1,13 +1,16 @@
 // Main Menu (☰) and Favorite Menu (★) drawers, built on <dialog>, which
 // gives a focus trap, Escape to close and a backdrop for free.
-// Scope for AFL3-8: the Main Menu is navigation that marks saved pages with
-// a star (same saved state everywhere); the Favorite Menu lists the saved
-// pages with a working filter. Adding from menu rows (AFL3-9), a Favorites
-// section in the Main Menu (AFL3-10), remove/reorder (AFL3-21, AFL3-22)
-// belong to later stories.
+// - AFL3-8: the Main Menu is navigation; the Favorite Menu lists the saved
+//   pages with a working filter.
+// - AFL3-9: every page row in the Main Menu has a star that saves or removes
+//   the page without opening it. It shows on hover or focus, and stays
+//   (filled) while the page is saved. The saved state is the same everywhere.
+// A Favorites section in the Main Menu (AFL3-10) and remove/reorder inside
+// the Favorite Menu (AFL3-21, AFL3-22) belong to later stories.
 
 import { h, icon } from './dom.js';
 import { MENU, findPage, pageHref, pagePath } from './catalog.js';
+import { createStarButton } from './star-button.js';
 
 const DEFAULT_OPEN_GROUP = 'my-activity'; // expanded in the Figma Main Menu
 
@@ -52,7 +55,10 @@ function buildMainMenu({ store, currentPageId }) {
   const drawer = createDrawer({ id: 'main-menu', className: 'drawer--main', titleId: 'main-menu-title' });
   const current = findPage(currentPageId);
   const openGroups = new Set([current ? findGroupId(current) : DEFAULT_OPEN_GROUP]);
-  const savedMarks = [];
+  const savedNotes = [];
+  // Inside the dialog: everything outside a modal dialog is inert, so a toast
+  // would sit behind the backdrop. The star's own change is the visual cue.
+  const status = h('p', { class: 'visually-hidden', role: 'status' });
 
   function toggle(button, list) {
     const expanded = button.getAttribute('aria-expanded') !== 'true';
@@ -86,12 +92,22 @@ function buildMainMenu({ store, currentPageId }) {
         level,
       });
     }
-    const star = icon('/img/menu-star-filled.svg', 16, 'menu__saved');
     const note = h('span', { class: 'visually-hidden', text: ', in My Favorites' });
-    savedMarks.push({ id: node.id, star, note });
+    savedNotes.push({ id: node.id, note });
+    // AFL3-9: the star is the link's sibling, never inside it, so selecting
+    // it saves or removes the page without opening it. The menu stays open.
+    const { button: star } = createStarButton({
+      page: node,
+      store,
+      variant: 'menu',
+      label: `Add ${node.title} to Favorites`,
+      onToggle: ({ saved }) => {
+        status.textContent = `${node.title} ${saved ? 'added to' : 'removed from'} My Favorites`;
+      },
+    });
     return h(
       'li',
-      {},
+      { class: 'menu__dest' },
       h(
         'a',
         {
@@ -101,9 +117,9 @@ function buildMainMenu({ store, currentPageId }) {
           dataset: { pageId: node.id },
         },
         h('span', { class: 'menu__label', text: node.title }),
-        star,
         note,
       ),
+      star,
     );
   }
 
@@ -136,19 +152,23 @@ function buildMainMenu({ store, currentPageId }) {
       closeButton('Close Main Menu', '/img/menu-close.svg', () => drawer.close()),
     ),
     h('nav', { class: 'drawer__body', 'aria-labelledby': 'main-menu-title' }, list),
+    status,
   );
 
+  // The stars follow the store themselves; this keeps the link text in step.
   function renderSaved() {
-    for (const mark of savedMarks) {
-      const saved = store.has(mark.id);
-      mark.star.hidden = !saved;
-      mark.note.hidden = !saved;
-    }
+    for (const { id, note } of savedNotes) note.hidden = !store.has(id);
   }
   store.subscribe(renderSaved);
   renderSaved();
 
-  return drawer;
+  return {
+    ...drawer,
+    open(opener) {
+      if (!drawer.dialog.open) status.textContent = '';
+      drawer.open(opener);
+    },
+  };
 }
 
 function findGroupId(page) {

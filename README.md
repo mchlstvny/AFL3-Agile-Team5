@@ -8,6 +8,9 @@ This version has:
 - **Login**: a Go backend with one demo account.
 - **AFL3-8, Favorite button on every page**: a star in the header band of every service page.
   It saves the page to My Favorites, shows a toast (View / Undo), and keeps the saved state after a reload.
+- **AFL3-9, Add pages without opening them**: a star on every page row of the Main Menu (☰).
+  It appears on hover or keyboard focus, saves or removes the page without leaving the menu,
+  and stays filled while the page is saved. The page's own star shows the same state.
 
 ## Run it
 

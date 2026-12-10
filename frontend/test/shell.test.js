@@ -31,9 +31,10 @@ test('the header greets the signed-in user', async () => {
   assert.equal(initialsFor('42'), '42');
 });
 
-test('the dashboard has no page star (Figma scope note)', async () => {
+test('the dashboard has no page star; pages are saved from the Main Menu (Figma scope note)', async () => {
   await openDashboard();
-  assert.equal(document.querySelector('.star'), null);
+  assert.equal(document.querySelector('#main .star'), null);
+  assert.ok(document.querySelector('#main-menu .star--menu'), 'AFL3-9 stars in the Main Menu instead');
 });
 
 test('the ☰ and ★ rail buttons open the two menus', async () => {

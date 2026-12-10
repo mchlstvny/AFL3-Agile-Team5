@@ -58,17 +58,102 @@ test('on a service page the menu opens at that page and marks it current', () =>
   assert.equal(library.hidden, false);
 });
 
-test('saved pages carry a star in the Main Menu, kept in sync with the store', () => {
-  const { main, store } = setup();
-  const mark = (id) => main.querySelector(`[data-page-id="${id}"] .menu__saved`);
-  assert.equal(mark('online-catalog').hidden, false);
-  assert.equal(mark('survey').hidden, true);
+// ------------------------------------- AFL3-9: save pages from the Main Menu
 
-  store.add('survey');
-  store.remove('online-catalog');
-  assert.equal(mark('survey').hidden, false);
-  assert.equal(mark('online-catalog').hidden, true);
-  assert.match(main.querySelector('[data-page-id="survey"]').textContent, /in My Favorites/);
+const rowOf = (main, id) => main.querySelector(`a.menu__item[data-page-id="${id}"]`).closest('li');
+const starOf = (main, id) => rowOf(main, id).querySelector('.star--menu');
+const noteOf = (main, id) => rowOf(main, id).querySelector('a .visually-hidden');
+const statusOf = (main) => main.querySelector('[role="status"]');
+
+test('AFL3-9: every page row has one star button; other rows have none', () => {
+  const { main, store } = setup();
+  assert.equal(main.querySelectorAll('.star').length, PAGES.size);
+  for (const [id, page] of PAGES) {
+    const link = rowOf(main, id).querySelector('a.menu__item');
+    const star = starOf(main, id);
+    assert.ok(star, `${id} has a star`);
+    assert.equal(star.tagName, 'BUTTON', 'native button: Tab, Enter and Space work');
+    assert.equal(star.getAttribute('type'), 'button');
+    assert.equal(star.disabled, false);
+    assert.equal(star.hasAttribute('tabindex'), false);
+    assert.equal(link.contains(star), false, 'the star is beside the link, not inside it');
+    assert.equal(star.getAttribute('aria-label'), `Add ${page.title} to Favorites`);
+    assert.equal(star.getAttribute('aria-pressed'), String(store.has(id)));
+  }
+  // The Dashboard row and category rows are not pages to save.
+  for (const row of main.querySelectorAll('.menu__row, .menu__item--category')) {
+    const siblings = [...row.parentElement.children];
+    assert.equal(siblings.some((el) => el.classList.contains('star')), false, `${row.textContent} has no star`);
+  }
+});
+
+test('AFL3-9: the star saves a page without opening it, and the menu stays open', () => {
+  const { main, fav, menus, store } = setup();
+  menus.openMain();
+  let opened = 0;
+  rowOf(main, 'survey').querySelector('a').addEventListener('click', () => {
+    opened += 1;
+  });
+  const star = starOf(main, 'survey');
+  assert.equal(star.getAttribute('aria-pressed'), 'false');
+  assert.equal(star.querySelector('.star__tip').textContent, 'Add to Favorites');
+
+  star.click();
+
+  assert.equal(opened, 0, 'the click never reaches the row link');
+  assert.equal(store.has('survey'), true);
+  assert.equal(star.getAttribute('aria-pressed'), 'true', 'CSS shows the filled star');
+  assert.equal(star.querySelector('.star__icon--on').getAttribute('src'), '/img/menu-star-filled.svg');
+  assert.equal(star.querySelector('.star__tip').textContent, 'Remove from Favorites');
+  assert.equal(noteOf(main, 'survey').hidden, false);
+  assert.equal(main.open, true, 'the Main Menu stays open');
+  assert.equal(statusOf(main).textContent, 'Survey added to My Favorites');
+
+  menus.openFavorites();
+  assert.equal(visibleNames(fav).at(-1), 'Survey', 'added at the end of My Favorites');
+  menus.openMain();
+  assert.equal(statusOf(main).textContent, '', 'the message clears when the menu opens again');
+});
+
+test('AFL3-9: the star on a saved page removes it from Favorites', () => {
+  const { main, menus, store } = setup();
+  menus.openMain();
+  const star = starOf(main, 'online-catalog'); // a default favorite, inside Library
+  assert.equal(star.getAttribute('aria-pressed'), 'true', 'saved pages always show the filled star');
+
+  star.click();
+
+  assert.equal(store.has('online-catalog'), false);
+  assert.deepEqual(store.list(), ['credit-point', 'my-final-project']);
+  assert.equal(star.getAttribute('aria-pressed'), 'false');
+  assert.equal(star.querySelector('.star__tip').textContent, 'Add to Favorites');
+  assert.equal(noteOf(main, 'online-catalog').hidden, true);
+  assert.equal(statusOf(main).textContent, 'Online Catalog removed from My Favorites');
+  assert.equal(main.open, true);
+});
+
+test('AFL3-9: rows inside an expanded category work the same way', () => {
+  const { main, store } = setup();
+  const ukm = [...main.querySelectorAll('.menu__item--category')].find((b) => b.textContent === 'UKM & CLUB');
+  ukm.click();
+  assert.equal(ukm.getAttribute('aria-expanded'), 'true');
+
+  starOf(main, 'ukm-club-attendance').click();
+  assert.equal(store.has('ukm-club-attendance'), true);
+  assert.equal(statusOf(main).textContent, 'UKM/CLUB Attendance for Committee added to My Favorites');
+  starOf(main, 'ukm-club-attendance').click();
+  assert.equal(store.has('ukm-club-attendance'), false);
+});
+
+test('AFL3-9: menu stars follow changes made elsewhere', () => {
+  const { main, store } = setup();
+  store.add('graduate-profile');
+  store.remove('credit-point');
+  assert.equal(starOf(main, 'graduate-profile').getAttribute('aria-pressed'), 'true');
+  assert.equal(starOf(main, 'credit-point').getAttribute('aria-pressed'), 'false');
+  assert.equal(noteOf(main, 'graduate-profile').hidden, false);
+  assert.equal(noteOf(main, 'credit-point').hidden, true);
+  assert.equal(noteOf(main, 'graduate-profile').textContent, ', in My Favorites');
 });
 
 test('the Favorite Menu lists favorites in order with their menu paths', () => {

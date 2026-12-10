@@ -102,6 +102,24 @@ test('the star follows changes made elsewhere (menu button, other tabs)', async 
   assert.equal(star().getAttribute('aria-pressed'), 'false');
 });
 
+test('AFL3-9: a page saved from the Main Menu shows as saved on the page itself', async () => {
+  const storage = memoryStorage();
+  const { app, star, toast } = await openServicePage(PAGE_ID, { storage });
+  const menuStar = (id) => document.querySelector(`#main-menu a[data-page-id="${id}"]`).closest('li').querySelector('.star--menu');
+  app.menus.openMain();
+
+  menuStar(PAGE_ID).click();
+  assert.equal(star().getAttribute('aria-pressed'), 'true', 'the band star follows straight away');
+  assert.equal(toast(), null, 'no toast: it would sit behind the open menu');
+  menuStar(PAGE_ID).click();
+  assert.equal(star().getAttribute('aria-pressed'), 'false');
+
+  // Saved without opening it; the page shows it as saved on the next visit.
+  menuStar('ukm-club-attendance').click();
+  const later = await openServicePage('ukm-club-attendance', { storage });
+  assert.equal(later.star().getAttribute('aria-pressed'), 'true');
+});
+
 test('Escape hides the tooltip until the pointer or focus leaves', async () => {
   const { dom, star } = await openServicePage();
   star().dispatchEvent(new dom.window.KeyboardEvent('keydown', { key: 'Escape' }));
@@ -130,7 +148,7 @@ test('page titles are shown as text, never parsed as HTML', () => {
 test('an unknown page id shows "Page not found" without a star', async () => {
   await openServicePage('does-not-exist');
   assert.equal(document.querySelector('[data-panel-title]').textContent, 'Page not found');
-  assert.equal(document.querySelector('.star'), null);
+  assert.equal(document.querySelector('.panel__band .star'), null);
   assert.equal(document.title, 'Page not found · CEdX');
 });
 
