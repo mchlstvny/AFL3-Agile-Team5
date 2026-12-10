@@ -23,6 +23,11 @@ This version has:
   its header band spins twice and a few amber specks fall off the bottom of the screen. Nothing is saved
   until the student clicks the star. With reduced motion turned on, a still amber ring and dot show
   around the star for 2 seconds instead.
+- **AFL3-21, Remove pages without opening them**: in the Main Menu (☰), a saved page's row always shows
+  a filled star. Selecting it (click, or Tab to it and press Enter or Space) removes the page without
+  opening it: it leaves the My Favorites card and the Favorite Menu (★) straight away, and that page's own
+  star shows it as not saved. The star in a page's header band removes it too, with Undo in the toast.
+  When nothing is left, the Favorite Menu and the My Favorites card each say how to add a page.
 
 ## Run it
 
