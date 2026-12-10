@@ -5,14 +5,18 @@
 // - AFL3-9: every page row in the Main Menu has a star that saves or removes
 //   the page without opening it. It shows on hover or focus, and stays
 //   (filled) while the page is saved. The saved state is the same everywhere.
-// A Favorites section in the Main Menu (AFL3-10) and remove/reorder inside
-// the Favorite Menu (AFL3-21, AFL3-22) belong to later stories.
+// - AFL3-10: a My Favorites card at the top of the Main Menu lists the first
+//   three favorites, in Favorite Menu order. It has an empty state, and a
+//   "See all N favorites" button that opens the Favorite Menu.
+// Remove/reorder inside the Favorite Menu (AFL3-21, AFL3-22) belong to later
+// stories. Reordering will also change which three the card shows.
 
 import { h, icon } from './dom.js';
 import { MENU, findPage, pageHref, pagePath } from './catalog.js';
 import { createStarButton } from './star-button.js';
 
 const DEFAULT_OPEN_GROUP = 'my-activity'; // expanded in the Figma Main Menu
+const MAIN_MENU_FAVORITES = 3; // AFL3-10: favorites shown in the Main Menu card
 
 function createDrawer({ id, className, titleId }) {
   const dialog = h('dialog', { id, class: `drawer ${className}`, 'aria-labelledby': titleId });
@@ -34,6 +38,8 @@ function createDrawer({ id, className, titleId }) {
 
   return {
     dialog,
+    /** Where focus goes when this drawer closes (usually its rail button). */
+    openedBy: () => returnFocus,
     open(opener) {
       if (dialog.open) return;
       returnFocus = opener ?? document.activeElement;
@@ -51,7 +57,7 @@ function closeButton(label, src, onClick) {
 
 // ---------------------------------------------------------------- Main Menu
 
-function buildMainMenu({ store, currentPageId }) {
+function buildMainMenu({ store, currentPageId, onSeeAll }) {
   const drawer = createDrawer({ id: 'main-menu', className: 'drawer--main', titleId: 'main-menu-title' });
   const current = findPage(currentPageId);
   const openGroups = new Set([current ? findGroupId(current) : DEFAULT_OPEN_GROUP]);
@@ -143,6 +149,34 @@ function buildMainMenu({ store, currentPageId }) {
     }
   }
 
+  // AFL3-10: the first favorites, above the menu, as plain links. Saving and
+  // removing stay on the stars of the page rows below.
+  const favList = h('ul', { class: 'menu-favs__list' });
+  const favEmpty = h('p', {
+    class: 'menu-favs__empty',
+    text: 'No favorites yet. Select the star next to any page to add it here.',
+  });
+  const seeAllLabel = h('span', { class: 'menu__label' });
+  const seeAll = h(
+    'button',
+    { type: 'button', class: 'menu-favs__all', 'aria-haspopup': 'dialog', onClick: () => onSeeAll() },
+    seeAllLabel,
+    icon('/img/menu-caret-right.svg', 24, 'menu-favs__caret'),
+  );
+  const favSection = h(
+    'section',
+    { class: 'menu-favs', 'aria-labelledby': 'main-menu-favorites-title' },
+    h(
+      'h3',
+      { id: 'main-menu-favorites-title', class: 'menu-favs__title' },
+      icon('/img/menu-star-filled.svg', 16, 'menu-favs__icon'),
+      'My Favorites',
+    ),
+    favList,
+    favEmpty,
+    seeAll,
+  );
+
   drawer.dialog.append(
     h(
       'div',
@@ -151,7 +185,7 @@ function buildMainMenu({ store, currentPageId }) {
       h('h2', { id: 'main-menu-title', class: 'drawer__title', text: 'Main Menu' }),
       closeButton('Close Main Menu', '/img/menu-close.svg', () => drawer.close()),
     ),
-    h('nav', { class: 'drawer__body', 'aria-labelledby': 'main-menu-title' }, list),
+    h('nav', { class: 'drawer__body', 'aria-labelledby': 'main-menu-title' }, favSection, list),
     status,
   );
 
@@ -159,8 +193,36 @@ function buildMainMenu({ store, currentPageId }) {
   function renderSaved() {
     for (const { id, note } of savedNotes) note.hidden = !store.has(id);
   }
-  store.subscribe(renderSaved);
-  renderSaved();
+
+  // Favorite Menu order, so reordering it (AFL3-22) changes the card too.
+  function renderFavorites() {
+    const pages = store.list().map(findPage).filter(Boolean);
+    const top = pages.slice(0, MAIN_MENU_FAVORITES);
+    favList.replaceChildren(
+      ...top.map((page) =>
+        h(
+          'li',
+          {},
+          h(
+            'a',
+            { class: 'menu-favs__item', href: pageHref(page.id) },
+            h('span', { class: 'menu__label', text: page.title }),
+          ),
+        ),
+      ),
+    );
+    favList.hidden = top.length === 0;
+    favEmpty.hidden = top.length > 0;
+    seeAll.hidden = pages.length <= top.length;
+    seeAllLabel.textContent = `See all ${pages.length} favorites`;
+  }
+
+  function render() {
+    renderSaved();
+    renderFavorites();
+  }
+  store.subscribe(render);
+  render();
 
   return {
     ...drawer,
@@ -293,19 +355,21 @@ function buildFavoriteMenu({ store, currentPageId }) {
  * @param {string|null} [options.currentPageId] Service page being viewed, if any.
  */
 export function createMenus({ store, currentPageId = null }) {
-  const main = buildMainMenu({ store, currentPageId });
+  // "See all" hands on the Main Menu's opener (☰): when the Favorite Menu
+  // closes, focus goes back there, not to a button in the closed Main Menu.
+  const main = buildMainMenu({ store, currentPageId, onSeeAll: () => openFavorites(main.openedBy()) });
   const favorites = buildFavoriteMenu({ store, currentPageId });
   document.body.append(main.dialog, favorites.dialog);
-  return {
-    main,
-    favorites,
-    openMain: (opener) => {
-      favorites.close();
-      main.open(opener);
-    },
-    openFavorites: (opener) => {
-      main.close();
-      favorites.open(opener);
-    },
-  };
+
+  function openMain(opener) {
+    favorites.close();
+    main.open(opener);
+  }
+
+  function openFavorites(opener) {
+    main.close();
+    favorites.open(opener);
+  }
+
+  return { main, favorites, openMain, openFavorites };
 }

@@ -11,6 +11,10 @@ This version has:
 - **AFL3-9, Add pages without opening them**: a star on every page row of the Main Menu (☰).
   It appears on hover or keyboard focus, saves or removes the page without leaving the menu,
   and stays filled while the page is saved. The page's own star shows the same state.
+- **AFL3-10, Favorites at the top of the Main Menu**: a My Favorites card above the Main Menu's groups
+  with the first three favorites, in Favorite Menu order. A newly saved page shows up straight away while
+  fewer than three are saved; with more, "See all N favorites" opens the Favorite Menu.
+  With nothing saved, the card says how to add a page.
 
 ## Run it
 

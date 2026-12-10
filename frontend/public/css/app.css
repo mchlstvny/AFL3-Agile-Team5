@@ -523,7 +523,8 @@
 
 .menu,
 .menu__items,
-.menu__subitems {
+.menu__subitems,
+.menu-favs__list {
   margin: 0;
   padding: 0;
   list-style: none;
@@ -574,7 +575,9 @@
   padding: 16px 0 12px;
 }
 
-.menu__item {
+.menu__item,
+.menu-favs__item,
+.menu-favs__all {
   display: flex;
   align-items: center;
   gap: 8px;
@@ -591,7 +594,9 @@
 }
 
 .menu__item:hover,
-.menu__dest:hover > .menu__item {
+.menu__dest:hover > .menu__item,
+.menu-favs__item:hover,
+.menu-favs__all:hover {
   background: var(--cedx-menu-hover);
 }
 
@@ -680,6 +685,39 @@
   .star--menu {
     opacity: 1;
   }
+}
+
+/* AFL3-10: My Favorites card at the top of the Main Menu. It looks like an
+   open group, but it is always open; its rows are the first favorites. */
+.menu-favs {
+  margin-bottom: 8px;
+  padding-bottom: 8px;
+  border-radius: 12px;
+  background: var(--cedx-menu-surface);
+}
+
+.menu-favs__title {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 56px;
+  margin: 0;
+  padding: 0 19px 0 10px; /* star at 10px, text at 32px like the rows */
+  color: var(--cedx-text-brand);
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 24px;
+}
+
+.menu-favs__all {
+  font-weight: 700;
+}
+
+.menu-favs__empty {
+  padding: 0 19px 8px 32px;
+  color: var(--cedx-text-menu-muted);
+  font-size: 14px;
+  line-height: 20px;
 }
 
 .drawer--main :focus-visible {
