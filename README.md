@@ -15,6 +15,10 @@ This version has:
   with the first three favorites, in Favorite Menu order. A newly saved page shows up straight away while
   fewer than three are saved; with more, "See all N favorites" opens the Favorite Menu.
   With nothing saved, the card says how to add a page.
+- **AFL3-22, Reorder favorites**: in the Favorite Menu (★), drag a row to a new place, or use the
+  handle at its left (click it, or Tab to it and press Enter) for Move up / Move down / Move to top /
+  Move to bottom. The moved row is highlighted, a toast offers Undo, and the order is saved per student,
+  so it stays after a reload and the My Favorites card in the Main Menu follows it.
 
 ## Run it
 

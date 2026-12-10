@@ -48,6 +48,14 @@
   --cedx-shadow-panel: 0 8px 24px rgba(0, 0, 0, 0.45);
   --cedx-shadow-toast: 0 10px 28px rgba(0, 0, 0, 0.5);
 
+  /* AFL3-22: reordering favorites (Figma "Favorite List Item", "Drop Slot",
+     "Reorder Menu"). */
+  --cedx-drag-outline: rgba(110, 168, 254, 0.55);
+  --cedx-drop-slot-bg: rgba(110, 168, 254, 0.08);
+  --cedx-reordered-bg: rgba(110, 168, 254, 0.16);
+  --cedx-shadow-drag: 0 14px 32px rgba(0, 0, 0, 0.55);
+  --cedx-shadow-flyout: 0 4px 16px rgba(0, 0, 0, 0.22);
+
   /* Roboto when installed; no web fonts are downloaded (keeps the CSP tight). */
   --cedx-font: Roboto, "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
 

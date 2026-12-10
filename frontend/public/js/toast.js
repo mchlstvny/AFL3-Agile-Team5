@@ -83,7 +83,11 @@ export function createToaster(region, { timeout = TOAST_TIMEOUT_MS, timers = glo
       resume();
     });
     el.addEventListener('keydown', (event) => {
-      if (event.key === 'Escape') hide();
+      if (event.key !== 'Escape') return;
+      // Inside a dialog (the Favorite Menu's reorder toast), Escape closes
+      // only the toast, not the dialog too.
+      event.preventDefault();
+      hide();
     });
     current = toast;
     region.append(el);

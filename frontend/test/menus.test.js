@@ -4,16 +4,20 @@ import { test } from 'node:test';
 import { PAGES, pageHref } from '../public/js/catalog.js';
 import { createFavoritesStore, storageKey } from '../public/js/favorites.js';
 import { createMenus } from '../public/js/menus.js';
-import { loadPage, memoryStorage } from './helpers.js';
+import { fakeTimers, loadPage, memoryStorage } from './helpers.js';
 
-function setup({ currentPageId = null, saved } = {}) {
+/** Pass `storage` to load the page again with what an earlier visit saved. */
+function setup({ currentPageId = null, saved, storage } = {}) {
   const dom = loadPage(currentPageId ? 'service.html' : 'index.html');
-  const storage = memoryStorage(saved ? { [storageKey('bima01')]: JSON.stringify(saved) } : {});
+  storage ??= memoryStorage(saved ? { [storageKey('bima01')]: JSON.stringify(saved) } : {});
   const store = createFavoritesStore({ username: 'bima01', storage });
-  const menus = createMenus({ store, currentPageId });
+  const timers = fakeTimers();
+  const menus = createMenus({ store, currentPageId, timers });
   return {
     dom,
     store,
+    storage,
+    timers,
     menus,
     main: document.getElementById('main-menu'),
     fav: document.getElementById('favorite-menu'),
@@ -315,4 +319,294 @@ test('opening one drawer closes the other and focus returns to the opener', () =
   main.querySelector('.drawer__close').click();
   assert.equal(main.open, false);
   assert.equal(document.activeElement, opener);
+});
+
+// -------------------------- AFL3-22: reorder favorites in the Favorite Menu
+
+const FOUR = ['credit-point', 'online-catalog', 'my-final-project', 'counseling-appointment'];
+const rowFor = (fav, id) => fav.querySelector(`.fav__item[data-page-id="${id}"]`).closest('li');
+const handleFor = (fav, id) => rowFor(fav, id).querySelector('.fav__handle');
+const reorderMenuOf = (fav) => fav.querySelector('[role="menu"]');
+const menuItems = (fav) => [...reorderMenuOf(fav).querySelectorAll('[role="menuitem"]')];
+const menuItem = (fav, label) => menuItems(fav).find((item) => item.textContent === label);
+const toastOf = (fav) => fav.querySelector('.toast');
+const favStatusOf = (fav) => fav.querySelector('[role="status"]');
+
+function keyDown(dom, key, target = document.activeElement) {
+  const event = new dom.window.KeyboardEvent('keydown', { key, bubbles: true, cancelable: true });
+  target.dispatchEvent(event);
+  return event;
+}
+
+function pointer(dom, type, target, clientY, pointerType = 'mouse') {
+  const init = { bubbles: true, cancelable: true, clientY, pointerId: 1, pointerType, button: 0 };
+  target.dispatchEvent(new dom.window.PointerEvent(type, init));
+}
+
+// jsdom has no layout, so give the list and its rows the boxes a browser
+// would: rows 32px tall, 4px apart, the list starting at y = 200.
+function layOut(fav) {
+  const list = fav.querySelector('.fav__list');
+  const rows = [...list.querySelectorAll('.fav__row')];
+  rows.forEach((row, i) => {
+    const top = 200 + i * 36;
+    row.getBoundingClientRect = () => ({ top, bottom: top + 32, height: 32, left: 300, right: 800, width: 500 });
+  });
+  const bottom = 200 + rows.length * 36 - 4;
+  list.getBoundingClientRect = () => ({ top: 200, bottom, height: bottom - 200, left: 300, right: 800, width: 500 });
+  return rows;
+}
+
+test('AFL3-22: every favorite has a reorder handle, except while searching or when alone', () => {
+  const { dom, fav, menus } = setup();
+  menus.openFavorites();
+  const rows = [...fav.querySelectorAll('.fav__list > li')];
+  assert.equal(rows.length, 3);
+  for (const row of rows) {
+    const [handle, link] = row.children;
+    const title = link.querySelector('.fav__name').textContent;
+    assert.equal(handle.tagName, 'BUTTON', 'native button: Tab, Enter and Space work');
+    assert.equal(handle.getAttribute('type'), 'button');
+    assert.equal(handle.getAttribute('aria-label'), `Reorder ${title}`);
+    assert.equal(handle.getAttribute('aria-haspopup'), 'menu');
+    assert.equal(handle.getAttribute('aria-expanded'), 'false');
+    assert.equal(link.contains(handle), false, 'the handle is beside the link, not inside it');
+    assert.equal(link.getAttribute('draggable'), 'false', 'never dragged as a browser link');
+  }
+  assert.equal(reorderMenuOf(fav).hidden, true);
+  assert.equal(fav.contains(reorderMenuOf(fav)), true, 'inside the dialog, so it is not inert');
+
+  const search = fav.querySelector('#favorite-search');
+  search.value = 'o'; // all three match, but the list is still a search result
+  search.dispatchEvent(new dom.window.Event('input'));
+  assert.equal(visibleNames(fav).length, 3);
+  assert.equal(fav.querySelector('.fav__handle'), null, 'no reordering while searching');
+  assert.equal(fav.querySelector('.fav__list').classList.contains('fav__list--static'), true);
+  search.value = '';
+  search.dispatchEvent(new dom.window.Event('input'));
+  assert.equal(fav.querySelectorAll('.fav__handle').length, 3);
+
+  const single = setup({ saved: ['survey'] });
+  single.menus.openFavorites();
+  assert.equal(single.fav.querySelector('.fav__handle'), null, 'one favorite: nothing to reorder');
+});
+
+test('AFL3-22: the handle opens a Reorder Menu that works with the keyboard', () => {
+  const { dom, fav, menus } = setup();
+  menus.openFavorites();
+  const handle = handleFor(fav, 'credit-point'); // the first row
+  handle.focus();
+  handle.click(); // what Enter or Space does on a native button
+
+  const menu = reorderMenuOf(fav);
+  assert.equal(menu.hidden, false);
+  assert.equal(handle.getAttribute('aria-expanded'), 'true');
+  assert.equal(menu.getAttribute('aria-label'), 'Move Credit Point');
+  assert.deepEqual(
+    menuItems(fav).map((item) => item.textContent),
+    ['Move up', 'Move down', 'Move to top', 'Move to bottom'],
+  );
+  assert.deepEqual(menuItems(fav).map((item) => item.disabled), [true, false, true, false], 'the first row cannot go up');
+  assert.equal(document.activeElement, menuItem(fav, 'Move down'), 'focus starts on the first item that works');
+
+  assert.equal(keyDown(dom, 'ArrowDown').defaultPrevented, true);
+  assert.equal(document.activeElement, menuItem(fav, 'Move to bottom'), 'arrows skip the items that are off');
+  keyDown(dom, 'ArrowDown');
+  assert.equal(document.activeElement, menuItem(fav, 'Move down'), 'and wrap around');
+  keyDown(dom, 'ArrowUp');
+  assert.equal(document.activeElement, menuItem(fav, 'Move to bottom'));
+  keyDown(dom, 'Home');
+  assert.equal(document.activeElement, menuItem(fav, 'Move down'));
+
+  const escape = keyDown(dom, 'Escape');
+  assert.equal(escape.defaultPrevented, true, 'Escape closes the menu, not the Favorite Menu');
+  assert.equal(menu.hidden, true);
+  assert.equal(handle.getAttribute('aria-expanded'), 'false');
+  assert.equal(document.activeElement, handle);
+  assert.equal(fav.open, true);
+
+  handle.click();
+  const tab = keyDown(dom, 'Tab');
+  assert.equal(menu.hidden, true, 'Tab closes it too');
+  assert.equal(tab.defaultPrevented, false);
+  assert.equal(document.activeElement, handle, 'so Tab moves on from the handle');
+
+  handle.click();
+  pointer(dom, 'pointerdown', fav.querySelector('#favorite-search'), 10);
+  assert.equal(menu.hidden, true, 'a press anywhere else closes it');
+
+  const last = handleFor(fav, 'my-final-project');
+  last.click();
+  assert.deepEqual(menuItems(fav).map((item) => item.disabled), [false, true, false, true], 'the last row cannot go down');
+  last.click();
+  assert.equal(menu.hidden, true, 'the handle closes its own menu');
+  assert.equal(document.activeElement, last);
+});
+
+test('AFL3-22: Move to top saves the new order, keeps focus and updates My Favorites', () => {
+  const { fav, main, menus, store, storage, timers } = setup({ saved: FOUR });
+  menus.openFavorites();
+  handleFor(fav, 'counseling-appointment').click();
+  menuItem(fav, 'Move to top').click();
+
+  const order = ['counseling-appointment', 'credit-point', 'online-catalog', 'my-final-project'];
+  assert.deepEqual(store.list(), order);
+  assert.deepEqual(visibleNames(fav), ['Counseling Appointment', 'Credit Point', 'Online Catalog', 'My Final Project']);
+  assert.equal(reorderMenuOf(fav).hidden, true);
+  assert.equal(document.activeElement, handleFor(fav, 'counseling-appointment'), 'focus moves with the row');
+  assert.equal(favStatusOf(fav).textContent, 'Counseling Appointment moved to position 1 of 4.');
+
+  const moved = rowFor(fav, 'counseling-appointment');
+  assert.equal(moved.classList.contains('fav__row--moved'), true, 'the moved row is highlighted');
+  assert.equal(fav.querySelectorAll('.fav__row--moved').length, 1);
+  timers.tick(1499);
+  assert.equal(moved.classList.contains('fav__row--moved'), true);
+  timers.tick(1);
+  assert.equal(moved.classList.contains('fav__row--moved'), false, 'for 1.5 s');
+
+  // AFL3-10: the card at the top of the Main Menu shows the new top three.
+  assert.deepEqual(favNames(main), ['Counseling Appointment', 'Credit Point', 'Online Catalog']);
+
+  // Saved for this student, so the order is the same after a reload.
+  assert.deepEqual(JSON.parse(storage.dump()[storageKey('bima01')]), order);
+  const reloaded = setup({ storage });
+  reloaded.menus.openFavorites();
+  assert.deepEqual(visibleNames(reloaded.fav), ['Counseling Appointment', 'Credit Point', 'Online Catalog', 'My Final Project']);
+  assert.deepEqual(favNames(reloaded.main), ['Counseling Appointment', 'Credit Point', 'Online Catalog']);
+});
+
+test('AFL3-22: the toast inside the Favorite Menu can undo a move', () => {
+  const { fav, main, menus, store } = setup();
+  menus.openFavorites();
+  handleFor(fav, 'my-final-project').click();
+  menuItem(fav, 'Move up').click();
+  assert.deepEqual(store.list(), ['credit-point', 'my-final-project', 'online-catalog']);
+
+  const toast = toastOf(fav);
+  assert.ok(toast, 'shown inside the dialog: outside it, it would be inert');
+  assert.equal(toast.parentElement.getAttribute('aria-live'), 'polite');
+  assert.equal(toast.querySelector('.toast__message').textContent, 'Favorites order updated');
+  assert.equal(toast.querySelector('.toast__icon').getAttribute('src'), '/img/toast-reorder.svg');
+  const undo = toast.querySelector('.toast__action');
+  assert.equal(undo.textContent, 'Undo');
+
+  undo.focus();
+  undo.click();
+  assert.deepEqual(store.list(), ['credit-point', 'online-catalog', 'my-final-project']);
+  assert.deepEqual(visibleNames(fav), ['Credit Point', 'Online Catalog', 'My Final Project']);
+  assert.deepEqual(favNames(main), ['Credit Point', 'Online Catalog', 'My Final Project']);
+  assert.equal(toastOf(fav), null, 'one undo only');
+  assert.equal(favStatusOf(fav).textContent, 'My Final Project moved back to position 3 of 3.');
+  assert.equal(document.activeElement, handleFor(fav, 'my-final-project'), 'focus is not lost');
+  assert.equal(fav.open, true);
+
+  handleFor(fav, 'credit-point').click();
+  menuItem(fav, 'Move to bottom').click();
+  assert.deepEqual(store.list(), ['online-catalog', 'my-final-project', 'credit-point']);
+  assert.ok(toastOf(fav));
+  menus.favorites.close();
+  assert.equal(toastOf(fav), null, 'closing the Favorite Menu takes its toast away');
+});
+
+test('AFL3-22: dragging a row saves where it is dropped; that click opens nothing', () => {
+  const { dom, fav, main, menus, store } = setup({ saved: FOUR });
+  menus.openFavorites();
+  const list = fav.querySelector('.fav__list');
+  const rows = layOut(fav); // middles at y = 216, 252, 288, 324
+  const link = rows[3].querySelector('.fav__item');
+
+  pointer(dom, 'pointerdown', link, 324);
+  pointer(dom, 'pointermove', link, 300);
+  const slot = fav.querySelector('.fav__slot');
+  assert.ok(slot, 'past 4px the drag starts and a slot keeps the row\'s place');
+  assert.equal(slot.getAttribute('aria-hidden'), 'true');
+  assert.equal(slot.style.height, '32px', 'as tall as the row');
+  assert.equal(rows[3].classList.contains('fav__row--lifted'), true);
+  assert.equal(rows[3].style.top, '108px', 'lifted where it was');
+
+  pointer(dom, 'pointermove', link, 204); // its middle is now above every other row
+  assert.equal(rows[3].style.transform, 'translateY(-120px)', 'it follows the pointer');
+  assert.equal(list.firstElementChild, slot, 'the slot opens at the top');
+  pointer(dom, 'pointermove', link, 40);
+  assert.equal(rows[3].style.transform, 'translateY(-124px)', 'but stays within the list');
+  pointer(dom, 'pointermove', link, 204);
+  assert.deepEqual(store.list(), FOUR, 'nothing is saved before the drop');
+
+  pointer(dom, 'pointerup', link, 204);
+  assert.deepEqual(store.list(), ['counseling-appointment', 'credit-point', 'online-catalog', 'my-final-project']);
+  assert.deepEqual(visibleNames(fav), ['Counseling Appointment', 'Credit Point', 'Online Catalog', 'My Final Project']);
+  assert.equal(fav.querySelector('.fav__slot, .fav__row--lifted'), null);
+  assert.equal(favStatusOf(fav).textContent, 'Counseling Appointment moved to position 1 of 4.');
+  assert.equal(rowFor(fav, 'counseling-appointment').classList.contains('fav__row--moved'), true);
+  assert.equal(toastOf(fav).querySelector('.toast__message').textContent, 'Favorites order updated');
+  assert.deepEqual(favNames(main), ['Counseling Appointment', 'Credit Point', 'Online Catalog']);
+
+  let opened = 0;
+  const top = fav.querySelector('.fav__item');
+  top.addEventListener('click', (event) => {
+    opened += 1;
+    event.preventDefault(); // jsdom cannot navigate
+  });
+  top.click(); // the click the browser sends after the drop
+  assert.equal(opened, 0, 'the drop does not open the page under the pointer');
+  top.click();
+  assert.equal(opened, 1, 'the next click does');
+});
+
+test('AFL3-22: a click, a drop in place, Escape or a touch on the link changes nothing', () => {
+  const { dom, fav, menus, store, storage, timers } = setup();
+  menus.openFavorites();
+  const saved = storage.dump();
+  const rows = layOut(fav); // middles at y = 216, 252, 288
+  const link = rows[0].querySelector('.fav__item');
+  let opened = 0;
+  link.addEventListener('click', (event) => {
+    opened += 1;
+    event.preventDefault(); // jsdom cannot navigate
+  });
+
+  pointer(dom, 'pointerdown', link, 216);
+  pointer(dom, 'pointermove', link, 219);
+  pointer(dom, 'pointerup', link, 219);
+  link.click();
+  assert.equal(fav.querySelector('.fav__slot'), null, 'a 3px wobble is not a drag');
+  assert.equal(opened, 1, 'so the click opens the page');
+
+  pointer(dom, 'pointerdown', link, 216);
+  pointer(dom, 'pointermove', link, 240);
+  assert.ok(fav.querySelector('.fav__slot'));
+  pointer(dom, 'pointermove', link, 220);
+  pointer(dom, 'pointerup', link, 220);
+  assert.equal(fav.querySelector('.fav__slot, .fav__row--lifted'), null);
+  assert.equal(rows[0].style.transform, '', 'back in its place');
+  assert.equal(toastOf(fav), null, 'dropped where it was: no toast');
+  assert.deepEqual(storage.dump(), saved, 'and nothing saved');
+  timers.tick(0); // no click came after the drag: later clicks still work
+  link.click();
+  assert.equal(opened, 2);
+
+  pointer(dom, 'pointerdown', link, 216);
+  pointer(dom, 'pointermove', link, 300);
+  assert.equal(fav.querySelector('.fav__list').lastElementChild.className, 'fav__slot', 'over the last row');
+  const escape = keyDown(dom, 'Escape', link);
+  assert.equal(escape.defaultPrevented, true, 'Escape cancels the drag, not the Favorite Menu');
+  assert.equal(fav.querySelector('.fav__slot, .fav__row--lifted'), null);
+  pointer(dom, 'pointermove', link, 310);
+  assert.equal(fav.querySelector('.fav__slot'), null, 'and it does not start again');
+  pointer(dom, 'pointerup', link, 310);
+  assert.equal(fav.open, true);
+
+  pointer(dom, 'pointerdown', link, 216, 'touch');
+  pointer(dom, 'pointermove', link, 300, 'touch');
+  assert.equal(fav.querySelector('.fav__slot'), null, 'a finger on the link scrolls the list instead');
+  pointer(dom, 'pointerup', link, 300, 'touch');
+  const handle = rows[0].querySelector('.fav__handle');
+  pointer(dom, 'pointerdown', handle, 216, 'touch');
+  pointer(dom, 'pointermove', handle, 300, 'touch');
+  assert.ok(fav.querySelector('.fav__slot'), 'a finger on the handle drags');
+  pointer(dom, 'pointercancel', handle, 300, 'touch');
+  assert.equal(fav.querySelector('.fav__slot'), null);
+
+  assert.deepEqual(store.list(), ['credit-point', 'online-catalog', 'my-final-project']);
+  assert.deepEqual(storage.dump(), saved);
 });

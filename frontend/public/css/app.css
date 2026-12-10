@@ -854,6 +854,7 @@
 }
 
 .fav__list {
+  position: relative; /* AFL3-22: holds the row being dragged */
   display: flex;
   flex-direction: column;
   gap: 4px;
@@ -862,17 +863,39 @@
   list-style: none;
 }
 
+/* AFL3-22: a row is its drag handle plus the link. Its text can't be
+   selected, so dragging a row never selects text instead. */
+.fav__row {
+  position: relative;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
 .fav__item {
   display: block;
-  padding: 4px 4px 4px 16px;
+  padding: 4px 4px 4px 32px; /* the handle sits in the first 32px */
   border-radius: 6px;
   color: var(--cedx-text-primary);
   line-height: 24px;
   text-decoration: none;
 }
 
-.fav__item:hover {
+/* Lit while the pointer is anywhere on the row, the handle included. */
+.fav__row:hover > .fav__item,
+.fav__row:focus-within > .fav__item {
   background: var(--cedx-bg-surface-2);
+}
+
+/* Figma "Focus": the ring is drawn inside the row. */
+.fav__item:focus-visible {
+  outline-offset: -2px;
+}
+
+/* Figma 02-4b: while its Reorder Menu is open (focus is in the menu), the
+   row keeps the Focus look, so it is clear which row will move. */
+.fav__row:has(> .fav__handle[aria-expanded="true"]) > .fav__item {
+  background: var(--cedx-bg-surface-2);
+  box-shadow: inset 0 0 0 2px var(--cedx-focus);
 }
 
 .fav__name {
@@ -887,6 +910,143 @@
 .fav__empty {
   padding: 4px 16px;
   color: var(--cedx-text-muted);
+}
+
+/* AFL3-22: drag handle, shown on hover or focus (Figma "Hover", "Focus"). */
+.fav__handle {
+  position: absolute;
+  top: 50%;
+  left: 4px;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  margin-top: -12px;
+  padding: 0;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  cursor: grab;
+  opacity: 0;
+  touch-action: none; /* a touch on the handle drags instead of scrolling */
+}
+
+.fav__row:hover > .fav__handle,
+.fav__row:focus-within > .fav__handle,
+.fav__row--lifted > .fav__handle,
+.fav__handle[aria-expanded="true"] {
+  opacity: 1;
+}
+
+.fav__handle:focus-visible {
+  outline-offset: 0;
+}
+
+/* Figma "Dragging": the row lifts and follows the pointer. */
+.fav__row--lifted {
+  position: absolute;
+  right: 0;
+  left: 0;
+  z-index: 1;
+}
+
+/* .fav__row twice: it must beat the hover and focus rules above, since the
+   pointer is always over the row it drags. */
+.fav__row.fav__row--lifted > .fav__item {
+  background: var(--cedx-bg-surface-3);
+  box-shadow: inset 0 0 0 1px var(--cedx-drag-outline), var(--cedx-shadow-drag);
+}
+
+.fav__list--dragging,
+.fav__list--dragging * {
+  cursor: grabbing;
+}
+
+/* Figma "Drop Slot": where the dragged row will land. */
+.fav__slot {
+  border: 1.5px dashed var(--cedx-focus);
+  border-radius: 6px;
+  background: var(--cedx-drop-slot-bg);
+}
+
+/* Figma "Reordered": the moved row stands out for 1.5 s, then fades. It is
+   usually still hovered or focused, hence .fav__row twice. */
+.fav__row.fav__row--moved > .fav__item {
+  background: var(--cedx-reordered-bg);
+  animation: fav-moved-bg 1.5s ease-in forwards;
+}
+
+.fav__row--moved::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 3px;
+  border-radius: 2px;
+  background: var(--cedx-focus);
+  animation: fav-moved-accent 1.5s ease-in forwards;
+}
+
+@keyframes fav-moved-bg {
+  0%, 75% { background-color: var(--cedx-reordered-bg); }
+  100% { background-color: transparent; }
+}
+
+@keyframes fav-moved-accent {
+  0%, 75% { opacity: 1; }
+  100% { opacity: 0; }
+}
+
+/* AFL3-22: Reorder Menu (Figma 02-4b), placed under the handle by script. */
+.fav__reorder {
+  position: fixed;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  width: 236px;
+  padding: 6px;
+  border: 1px solid var(--cedx-border-default);
+  border-radius: 8px;
+  background: var(--cedx-bg-surface-2);
+  box-shadow: var(--cedx-shadow-flyout);
+}
+
+.fav__reorder-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 10px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--cedx-text-primary);
+  font-size: 14px;
+  line-height: 21px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.fav__reorder-item:not(:disabled):hover,
+.fav__reorder-item:focus-visible {
+  background: var(--cedx-bg-surface-3);
+}
+
+.fav__reorder-item:focus-visible {
+  outline-offset: -2px;
+}
+
+.fav__reorder-item:disabled {
+  cursor: default;
+  opacity: 0.45;
+}
+
+/* Touch screens have no hover: keep the handles in view. */
+@media (hover: none) {
+  .fav__handle {
+    opacity: 1;
+  }
 }
 
 /* ------------------------------------------------------- dashboard */
@@ -1432,7 +1592,9 @@
 @media (prefers-reduced-motion: reduce) {
   .star--pop .star__icon--on,
   .toast,
-  .drawer[open] {
+  .drawer[open],
+  .fav__row.fav__row--moved > .fav__item,
+  .fav__row--moved::before {
     animation: none;
   }
 

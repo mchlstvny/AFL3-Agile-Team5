@@ -62,8 +62,10 @@ test('the action runs once and closes the toast; Escape closes it too', () => {
   assert.equal(message(), null);
 
   const el = toaster.show({ message: 'Again' });
-  el.dispatchEvent(new dom.window.KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+  const escape = new dom.window.KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true });
+  el.dispatchEvent(escape);
   assert.equal(message(), null);
+  assert.equal(escape.defaultPrevented, true, 'AFL3-22: a dialog around the toast stays open');
   assert.equal(timers.pending, 0, 'no stray timers left');
 });
 
