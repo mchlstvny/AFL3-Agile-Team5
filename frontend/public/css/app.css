@@ -395,6 +395,64 @@
   100% { transform: scale(1); }
 }
 
+/* AFL3-16: on every visit to a page that isn't saved, the star spins twice
+   while amber specks fall off the screen (star-suggest.js). Turning and
+   growing are separate animations, so the turn stays one smooth curve. */
+.star--spin .star__icon--off {
+  animation:
+    star-spin-turn 1000ms cubic-bezier(0.45, 0, 0.25, 1),
+    star-spin-grow 1000ms ease-in-out;
+}
+
+@keyframes star-spin-turn {
+  from { rotate: 0deg; }
+  to { rotate: 720deg; }
+}
+
+@keyframes star-spin-grow {
+  50% { scale: 1.2; }
+}
+
+/* Reduced motion: Figma's still ring, amber star and dot (variant 2:285) on
+   the 36×36 chip. The amber star stands in for the white one. */
+.star--hint .star__icon--off {
+  visibility: hidden;
+}
+
+.star__hint {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.star__hint > img {
+  position: absolute;
+}
+
+.star__hint-ring { top: -5px; left: -5px; }
+.star__hint-star { top: 8px; left: 8px; }
+.star__hint-dot { top: -3px; left: 30px; }
+
+/* The specks fly in a see-through layer over the window, removed when they
+   are gone. Above the AI button, below the rail, tooltips and toasts. */
+.star-burst {
+  position: fixed;
+  inset: 0;
+  z-index: 15;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.star-burst__speck {
+  position: absolute;
+  border-radius: 50%;
+  background: var(--cedx-speck);
+}
+
+.star-burst__speck--deep {
+  background: var(--cedx-speck-deep);
+}
+
 /* ------------------------------------------------------------ toast */
 .toast-region {
   position: fixed;
@@ -1591,6 +1649,7 @@
 
 @media (prefers-reduced-motion: reduce) {
   .star--pop .star__icon--on,
+  .star--spin .star__icon--off,
   .toast,
   .drawer[open],
   .fav__row.fav__row--moved > .fav__item,
@@ -1601,5 +1660,9 @@
   .star__tip,
   .menu__item--category .menu__caret {
     transition: none;
+  }
+
+  .star-burst {
+    display: none; /* if the setting changes while specks are falling */
   }
 }
