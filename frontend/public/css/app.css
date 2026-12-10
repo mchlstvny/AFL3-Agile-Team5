@@ -590,8 +590,9 @@
   cursor: pointer;
 }
 
-.menu__item:hover {
-  background: rgba(33, 33, 33, 0.06);
+.menu__item:hover,
+.menu__dest:hover > .menu__item {
+  background: var(--cedx-menu-hover);
 }
 
 .menu__item[aria-current="page"] {
@@ -613,6 +614,72 @@
 
 .menu__subitems .menu__item {
   padding-left: 48px;
+}
+
+/* AFL3-9: Favorites star on page rows (Figma "Favorite Star / Menu").
+   Hollow while the row is hovered or focused, filled while the page is
+   saved; category rows have none. */
+.menu__dest {
+  position: relative;
+}
+
+.menu__dest:hover,
+.menu__dest:focus-within {
+  z-index: 1; /* its tooltip covers the rows below */
+}
+
+.menu__dest > .menu__item {
+  padding-right: 32px; /* 4px gap + 24px star + 4px */
+}
+
+.star--menu {
+  position: absolute;
+  top: calc(50% - 12px); /* centred on one- and two-line rows */
+  right: 4px;
+  width: 24px;
+  height: 24px;
+  border-radius: 6px;
+  background: transparent;
+  opacity: 0;
+}
+
+.menu__dest:hover .star--menu,
+.menu__dest:focus-within .star--menu,
+.star--menu[aria-pressed="true"] {
+  opacity: 1;
+}
+
+.star--menu:hover {
+  background: var(--cedx-star-menu-hover);
+}
+
+.star--menu:focus-visible::after {
+  border-color: var(--cedx-focus-ring-on-light);
+  border-radius: 9px;
+}
+
+.star--menu .star__icon--off-hover,
+.star--menu[aria-pressed="false"]:hover .star__icon--off {
+  visibility: hidden;
+}
+
+.star--menu[aria-pressed="false"]:hover .star__icon--off-hover {
+  visibility: visible;
+}
+
+/* Right-aligned, so "Remove from Favorites" stays inside the drawer. */
+.star--menu .star__tip {
+  top: 30px;
+  right: 0;
+  left: auto;
+  transform: none;
+}
+
+/* Touch screens have no hover: keep the stars in view. */
+@media (hover: none) {
+  .star--menu {
+    opacity: 1;
+  }
 }
 
 .drawer--main :focus-visible {
