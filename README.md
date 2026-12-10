@@ -19,6 +19,10 @@ This version has:
   handle at its left (click it, or Tab to it and press Enter) for Move up / Move down / Move to top /
   Move to bottom. The moved row is highlighted, a toast offers Undo, and the order is saved per student,
   so it stays after a reload and the My Favorites card in the Main Menu follows it.
+- **AFL3-16, Suggest adding a page**: every time a page that isn't in My Favorites opens, the star in
+  its header band spins twice and a few amber specks fall off the bottom of the screen. Nothing is saved
+  until the student clicks the star. With reduced motion turned on, a still amber ring and dot show
+  around the star for 2 seconds instead.
 
 ## Run it
 

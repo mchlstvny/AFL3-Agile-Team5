@@ -1,10 +1,13 @@
 // Service pages (/service.html?page=<id>): breadcrumb, header band with the
-// AFL3-8 star, and the page body. Every catalog page gets the star.
+// AFL3-8 star, and the page body. Every catalog page gets the star. AFL3-16:
+// on every visit to a page that isn't in Favorites yet, the star hints at
+// itself (star-suggest.js).
 
 import { findPage } from './catalog.js';
 import { h, icon } from './dom.js';
 import { initShell } from './shell.js';
 import { createStarButton } from './star-button.js';
+import { suggestFavorite } from './star-suggest.js';
 
 export const ICON_ADDED = '/img/toast-star.svg';
 export const ICON_REMOVED = '/img/toast-star-removed.svg';
@@ -93,9 +96,15 @@ export function renderServicePage({ pageId, store, toaster, menus }) {
 
 export async function startServicePage(deps = {}) {
   const location = deps.location ?? window.location;
+  const timers = deps.timers ?? window;
   const pageId = pageIdFrom(location.search);
   const known = findPage(pageId);
-  const shell = await initShell({ ...deps, location, currentPageId: known ? known.id : null });
+  const shell = await initShell({ ...deps, location, timers, currentPageId: known ? known.id : null });
   if (!shell) return null;
-  return { ...shell, ...renderServicePage({ pageId, ...shell }) };
+  const view = renderServicePage({ pageId, ...shell });
+  // The visit itself starts the hint; re-rendering doesn't.
+  const suggestion = view.star
+    ? suggestFavorite({ button: view.star.button, pageId: view.page.id, store: shell.store, timers })
+    : null;
+  return { ...shell, ...view, suggestion };
 }

@@ -42,6 +42,9 @@
   --cedx-star-chip: rgba(0, 0, 0, 0.28);
   --cedx-star-chip-hover: rgba(0, 0, 0, 0.42);
   --cedx-star-menu-hover: rgba(0, 0, 0, 0.07);
+  /* AFL3-16: the specks that fall from the star. */
+  --cedx-speck: #ffc107; /* the filled star's amber (star-filled.svg) */
+  --cedx-speck-deep: #faa500; /* the dashboard's amber */
   --cedx-focus: #6ea8fe;
   --cedx-focus-ring-on-light: #0d6efd;
 
