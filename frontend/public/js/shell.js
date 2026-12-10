@@ -61,7 +61,7 @@ export async function initShell({
   window.addEventListener('storage', (event) => store.handleStorageEvent(event));
 
   const toaster = createToaster(document.querySelector('[data-toast-region]'), { timers });
-  const menus = createMenus({ store, currentPageId });
+  const menus = createMenus({ store, currentPageId, timers });
 
   for (const button of document.querySelectorAll('[data-open]')) {
     button.addEventListener('click', () => {

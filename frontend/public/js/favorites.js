@@ -89,6 +89,21 @@ export function createFavoritesStore({ username, storage, isKnown = isKnownPage,
     return index;
   }
 
+  /**
+   * AFL3-22: puts a saved page at `toIndex` (clamped to the list). Returns
+   * the position it had, or -1 if the page is unknown or already there.
+   */
+  function move(id, toIndex) {
+    const from = ids.indexOf(id);
+    if (from === -1) return -1;
+    const to = Math.min(Math.max(0, toIndex), ids.length - 1);
+    if (to === from) return -1;
+    const rest = ids.filter((other) => other !== id);
+    ids = [...rest.slice(0, to), id, ...rest.slice(to)];
+    changed();
+    return from;
+  }
+
   function subscribe(listener) {
     listeners.add(listener);
     return () => listeners.delete(listener);
@@ -101,5 +116,5 @@ export function createFavoritesStore({ username, storage, isKnown = isKnownPage,
     notify();
   }
 
-  return { key, list, has, add, remove, subscribe, handleStorageEvent };
+  return { key, list, has, add, remove, move, subscribe, handleStorageEvent };
 }
