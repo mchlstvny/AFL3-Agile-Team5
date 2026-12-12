@@ -1,7 +1,37 @@
 # CEdX prototype (AFL3 Team 5)
 
 A small, standalone prototype of the UC Student Portal (CEdX) for trying out Favorites.
-It uses **mock data only**: no real student accounts, no real CEdX data, no link to the real portal.
+
+**Target users:** Students using the UC Student Portal (CEdX).
+
+**Implementation scope:** A two-sprint Favorites prototype focused on making frequently accessed pages easier to save, find, organize, and remove.
+
+The broader Product Requirements Document (PRD) addresses navigation and service findability. The current implementation slice focuses only on six Favorites-related requirements.
+
+This prototype uses **mock data only**: no real student accounts, no real CEdX data, and no integration with the real portal.
+
+## Project documentation
+
+- **Product Requirements Document:** [docs/PRD.md](docs/PRD.md)
+- **Jira Project:** [AFL3 Project](https://mstevany.atlassian.net/jira/software/projects/AFL3/summary)
+- **Jira Scrum Board:** [AFL3 Board](https://mstevany.atlassian.net/jira/software/projects/AFL3/boards/37)
+- **Figma Design:** [CEdX Favorites Prototype](https://www.figma.com/design/YpTttxJeVgn59ZM4fODTLd/Team-5-Agile-Cedx)
+- **GitHub Releases:** [Releases and Release Notes](https://github.com/mchlstvny/AFL3-Agile-Team5/releases)
+
+Release notes will be available through GitHub Releases when a version is published.
+
+## Two-sprint implementation scope
+
+The Favorites implementation is divided into two sprints.
+
+| Sprint | Focus | Jira Stories |
+|---|---|---|
+| **Sprint 1 — Favorites Foundation & Saving** | Add and display favorite pages | AFL3-8, AFL3-9, AFL3-10 |
+| **Sprint 2 — Favorites Management & UX** | Suggest, remove, and reorder favorite pages | AFL3-16, AFL3-21, AFL3-22 |
+
+Other requirements documented in the PRD remain outside this two-sprint implementation slice.
+
+## Implemented features
 
 This version has:
 
@@ -31,17 +61,22 @@ This version has:
 
 ## Run it
 
-You need Go (version in `backend/go.mod`). Node 22+ is only needed to run the frontend tests.
+You need Go 1.27.5 (as specified in `backend/go.mod`). Node.js 22+ is needed to run the frontend tests.
+
+From the repository root:
 
 ```sh
 cd backend
 go run .
 ```
 
-Open <http://localhost:8080>. The first run creates `backend/cedx.db` (SQLite, ignored by git) with the demo user.
+Open <http://localhost:8080>.
 
-**Demo account:** username `bima01`. The password is shared with the team in the pull request / Jira, not in this repo:
-the database only stores a bcrypt hash of it.
+The first run creates `backend/cedx.db` (SQLite, ignored by Git) with the demo user.
+
+**Demo account:** username `bima01`. Obtain the demo password from the project team. Do not commit passwords or credentials to this repository.
+
+The database stores a bcrypt hash rather than the plaintext password.
 
 Settings (environment variables):
 
@@ -54,12 +89,30 @@ Settings (environment variables):
 
 ## Test
 
+Run these commands from the repository root:
+
+**Backend formatting, vetting, and tests:**
+
 ```sh
-cd backend && gofmt -l . && go vet ./... && go test ./...
-cd frontend && npm ci && npm test
+(cd backend && gofmt -l . && go vet ./... && go test ./...)
 ```
 
-CI runs these checks (plus `govulncheck`) on every pull request.
+The `gofmt -l .` command should produce no file names when formatting is correct.
+
+**Frontend dependency installation and tests:**
+
+```sh
+(cd frontend && npm ci && npm test)
+```
+
+GitHub Actions CI runs automated quality checks on pull requests, including:
+
+- Go formatting, vetting, tests, and `govulncheck`.
+- Frontend tests and applicable dependency checks.
+- Repository hygiene and secret scanning.
+- Pull Request title validation for Jira issue keys.
+
+The CI workflow is defined in `.github/workflows/ci.yml`.
 
 ## How it fits together
 
@@ -73,6 +126,10 @@ One Go server serves both the JSON API and the static frontend, from the same or
 | `backend/server` | Routes, security headers, static files, login-only pages |
 | `frontend/public` | HTML, CSS and plain JS modules (no build step) |
 | `frontend/test` | Tests with `node:test` and jsdom |
+| `docs/PRD.md` | Product requirements, priorities, scope, and Jira traceability |
+| `.github/workflows/ci.yml` | GitHub Actions CI configuration |
+
+### API endpoints
 
 | Request | Response |
 |---|---|
@@ -82,6 +139,7 @@ One Go server serves both the JSON API and the static frontend, from the same or
 | `GET /health` | `ok` |
 
 Favorites are kept in the browser (`localStorage`, one list per user). The backend only handles login.
+
 New users start with the three favorites from the Figma design.
 
 ## Security notes
@@ -95,5 +153,11 @@ New users start with the three favorites from the Figma design.
 - **CSRF:** cross-origin requests are rejected, and `POST` bodies must be JSON.
 - **Pages:** every page except the login page needs a session. Only files in `frontend/public` are served.
 
-Limits of the prototype: sessions and login limits live in memory, so restarting the server signs everyone out.
-Run it behind HTTPS (and set `COOKIE_SECURE=true`) if it is ever put online.
+## Risks and limitations
+
+- **Mock data only:** the prototype does not connect to real CEdX services or student accounts.
+- **Browser-based Favorites:** Favorites are stored in `localStorage`, not in the backend database. They are not synchronized across browsers or devices.
+- **In-memory sessions:** sessions and login attempt limits are reset when the server restarts, signing everyone out.
+- **Deployment limitations:** the prototype is intended for local testing and evaluation, not public production deployment.
+- **HTTPS requirement:** run the application behind HTTPS and set `COOKIE_SECURE=true` if it is ever deployed online.
+- **Limited feature scope:** improvements to search, User Guides, AI assistant behavior, and other broader PRD requirements are not implemented in this Favorites slice.
