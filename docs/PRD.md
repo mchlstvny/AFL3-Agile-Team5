@@ -92,14 +92,14 @@ Figma URL:
 
 ## Open Questions
 
-| Question | Answer | Date Answered |
-|---|---|---|
-| How might we make users more aware of search features? | Reposition the search bar to the main menu | Dec 3, 2026 |
-| How might we improve the AI response? | We can make ready-made answer | |
-| How might we make student have easier time following the AI guidance? | Add a option or make the AI chatbot to be minimize and didnt take all the screen. | |
-| How might we make users more aware of favorites page feature? | Add a star sign button on top right on each page and make it highlighted each time when opening page | |
-| How might we improve the search result information given | Change the main focus search result from the location of the features page to the description | |
-| How might we inform student on what the page used for and how to use it? | Add user guide on every page to explain what each page used for and how to use it. | |
+| Open Question | Owner or Decision Path | Answer | Date Answered |
+|---|---|---|---|
+| How might we make users more aware of search features? | Dewa, looking at the problem and trying to search for a way to solve it | Reposition the search bar to the main menu | Dec 3, 2026 |
+| How might we improve the AI response? | Dewa, after seeing the AI's lack of information about the CedX, we decide this is a better option than letting people keep asking it questions it doesn't know | We can make ready-made answer | Dec 3, 2026 |
+| How might we make student have easier time following the AI guidance? | Dewa, looking at the difficulty and various submenus on the main menu, we figured people might have a hard time following the guidance | Add an option or make the AI chatbot to be minimize and not take all the screen. | Dec 3, 2026 |
+| How might we make users more aware of favorites page feature? | Michele and Dewa discussed where to put the star | Add a star sign button on the top right on each page and make it highlighted each time when opening the page | Dec 3, 2026 |
+| How might we improve the search result information given | Michele found out how bloated the information was when using the search result | Change the main focus search result from the location of the features page to the description | Dec 3, 2026 |
+| How might we inform student on what the page used for and how to use it? | Michele found out that the user guide is available on some pages but missing on others. Its placement also makes it difficult for students to notice that it is there. | Add a user guide on every page to explain what each page is used for and how to use it. | Dec 3, 2026 |
 
 ## Reference Links
 
